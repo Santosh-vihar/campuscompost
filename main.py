@@ -2,6 +2,7 @@
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from sqlmodel import Field, SQLModel, create_engine, Session, select
 from typing import Optional, List
 from datetime import datetime
@@ -56,6 +57,27 @@ if os.path.exists("./static"):
 
 UPLOAD_DIR = "./uploads"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+# ============= HTML File Routes =============
+@app.get("/", include_in_schema=False)
+async def root():
+    """Serve login page at root"""
+    return FileResponse("login.html", media_type="text/html")
+
+@app.get("/login", include_in_schema=False)
+async def login_page():
+    """Serve login page"""
+    return FileResponse("login.html", media_type="text/html")
+
+@app.get("/buyer", include_in_schema=False)
+async def buyer_page():
+    """Serve buyer dashboard"""
+    return FileResponse("buyer.html", media_type="text/html")
+
+@app.get("/seller", include_in_schema=False)
+async def seller_page():
+    """Serve seller dashboard"""
+    return FileResponse("seller.html", media_type="text/html")
 
 def hash_password(password: str) -> str:
     """Hash a password using SHA256"""
