@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Testing</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        .test-section { border: 1px solid #ccc; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .btn { padding: 10px 15px; margin: 5px; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 4px; }
+        .btn:hover { background: #0056b3; }
+        .btn-success { background: #28a745; }
+        .btn-danger { background: #dc3545; }
+        pre { background: #f4f4f4; padding: 10px; border-radius: 4px; overflow-x: auto; }
+        .result { margin-top: 10px; padding: 10px; background: #e7f3ff; border-left: 4px solid #2196F3; }
+        .success { background: #d4edda; border-left-color: #28a745; color: #155724; }
+        .error { background: #f8d7da; border-left-color: #dc3545; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h1>CampusCompost API Testing</h1>
+
+    <div class="test-section">
+        <h2>1. Test Delete Endpoint</h2>
+        <p>This will delete an OPEN request from the database</p>
+        <button class="btn btn-danger" onclick="testDelete()">Test DELETE /requests/{id}</button>
+        <div id="deleteResult"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>2. Test Cancel Order Endpoint</h2>
+        <p>This will cancel an ACCEPTED order (set status back to OPEN)</p>
+        <button class="btn btn-danger" onclick="testCancel()">Test POST /requests/{id}/cancel</button>
+        <div id="cancelResult"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>3. View All Requests</h2>
+        <p>Check what's currently in the database</p>
+        <button class="btn" onclick="getAllRequests()">View All Requests</button>
+        <div id="allResult"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>4. Test Buyer Profile Endpoint</h2>
+        <p>Get orders for a specific buyer (buyer_id = 6)</p>
+        <button class="btn" onclick="testBuyerProfile()">Test GET /requests/buyer/6</button>
+        <div id="buyerResult"></div>
+    </div>
+
+    <script>
+        const API = "http://localhost:8000";
+
+        async function testDelete() {
+            const result = document.getElementById('deleteResult');
+            try {
+                // First get an open request
+                const listRes = await fetch(`${API}/requests`);
+                const requests = await listRes.json();
+                const openReq = requests.find(r => r.status === 'open');
+
+                if (!openReq) {
+                    result.innerHTML = '<div class="result error">No OPEN requests found to delete</div>';
+                    return;
+                }
+
+                // Delete it
+                const delRes = await fetch(`${API}/requests/${openReq.id}`, { method: 'DELETE' });
+                const delData = await delRes.json();
+
+                result.innerHTML = `<div class="result success">
+                    <strong>DELETE Status:</strong> ${delRes.status}<br>
+                    <strong>Response:</strong> ${JSON.stringify(delData)}<br>
+                    <strong>Request ID ${openReq.id} deleted from database</strong>
+                </div>`;
+            } catch (error) {
+                result.innerHTML = `<div class="result error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function testCancel() {
+            const result = document.getElementById('cancelResult');
+            try {
+                // First get an accepted request
+                const listRes = await fetch(`${API}/requests`);
+                const requests = await listRes.json();
+                const acceptedReq = requests.find(r => r.status === 'accepted');
+
+                if (!acceptedReq) {
+                    result.innerHTML = '<div class="result error">No ACCEPTED orders found to cancel. Accept an order first!</div>';
+                    return;
+                }
+
+                // Cancel it
+                const cancelRes = await fetch(`${API}/requests/${acceptedReq.id}/cancel`, { method: 'POST' });
+                const cancelData = await cancelRes.json();
+
+                result.innerHTML = `<div class="result success">
+                    <strong>CANCEL Status:</strong> ${cancelRes.status}<br>
+                    <strong>Response:</strong> ${JSON.stringify(cancelData)}<br>
+                    <strong>Order ID ${acceptedReq.id} cancelled (status back to OPEN)</strong>
+                </div>`;
+            } catch (error) {
+                result.innerHTML = `<div class="result error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function getAllRequests() {
+            const result = document.getElementById('allResult');
+            try {
+                const res = await fetch(`${API}/requests`);
+                const data = await res.json();
+                let html = '<div class="result success"><pre>';
+                html += JSON.stringify(data, null, 2);
+                html += '</pre></div>';
+                result.innerHTML = html;
+            } catch (error) {
+                result.innerHTML = `<div class="result error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function testBuyerProfile() {
+            const result = document.getElementById('buyerResult');
+            try {
+                const res = await fetch(`${API}/requests/buyer/6`);
+                const data = await res.json();
+                let html = '<div class="result success">';
+                if (data.length === 0) {
+                    html += '<p>No orders found for buyer ID 6</p>';
+                } else {
+                    html += `<p>Found ${data.length} orders for buyer 6</p><pre>`;
+                    html += JSON.stringify(data, null, 2);
+                    html += '</pre>';
+                }
+                html += '</div>';
+                result.innerHTML = html;
+            } catch (error) {
+                result.innerHTML = `<div class="result error">Error: ${error.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>

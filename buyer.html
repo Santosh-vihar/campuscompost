@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusCompost - Buy Organic Waste</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --secondary: #8b5cf6;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --success: #10b981;
+            --info: #3b82f6;
+            --light-bg: #f0fdf4;
+            --border-radius: 16px;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.15);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #f3f4f6 100%);
+            color: #1f2937;
+            min-height: 100vh;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+            box-shadow: var(--shadow);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white !important;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            font-weight: 500;
+            margin-left: 20px;
+            transition: var(--transition);
+        }
+
+        .nav-link:hover {
+            color: white !important;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: white;
+            font-weight: 500;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            border: 2px solid white;
+        }
+
+        /* HERO */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 80px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+        }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        /* SEARCH & FILTER */
+        .search-section {
+            background: white;
+            padding: 30px;
+            margin: -40px 20px 40px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .search-input {
+            padding: 12px 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .filter-tag {
+            padding: 10px 20px;
+            border: 2px solid #e5e7eb;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .filter-tag:hover,
+        .filter-tag.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* GRID */
+        .container-main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .requests-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        /* CARDS */
+        .request-card {
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .request-card:hover {
+            transform: translateY(-12px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .request-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, var(--light-bg), #e5e7eb);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            position: relative;
+        }
+
+        .badge-status {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-open { background: #fef3c7; color: #d97706; }
+        .badge-accepted { background: #d1fae5; color: #059669; }
+        .badge-completed { background: #dbeafe; color: #0284c7; }
+
+        .request-content {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .request-seller {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .seller-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .seller-name {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .seller-rating {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .request-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #1f2937;
+        }
+
+        .request-location {
+            color: #6b7280;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+        }
+
+        .waste-tag {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .detail {
+            background: var(--light-bg);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .detail-value {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .btn-accept {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-accept:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-info {
+            background: white;
+            color: var(--info);
+            border: 2px solid var(--info);
+        }
+
+        .btn-info:hover {
+            background: var(--info);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* MODAL */
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .btn-close {
+            filter: brightness(0) invert(1);
+        }
+
+        /* EMPTY STATE */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            color: #d1d5db;
+            margin-bottom: 20px;
+        }
+
+        /* LOADING */
+        .loading {
+            text-align: center;
+            padding: 60px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f0fdf4;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* TOAST */
+        .toast-container {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .toast {
+            background: white;
+            padding: 16px 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 10px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            border-left: 4px solid var(--primary);
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* FOOTER */
+        footer {
+            background: #1f2937;
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            margin-top: 60px;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            .requests-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand" href="#">
+            <i class="fas fa-leaf"></i> CampusCompost
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#"><i class="fas fa-home"></i> Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="buyer_profile.html"><i class="fas fa-shopping-bag"></i> My Orders</a>
+                </li>
+            </ul>
+            <div class="user-menu ms-4">
+                <div class="user-avatar" id="userInitial">U</div>
+                <span id="userName">User</span>
+                <button class="btn btn-light btn-sm ms-3" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+    <h1><i class="fas fa-recycle"></i> Organic Waste Marketplace</h1>
+    <p>Connect with local suppliers and build a sustainable future</p>
+    <div class="hero-stats">
+        <div class="stat-box">
+            <span class="stat-number" id="totalWaste">0</span>
+            <div>Kg Available</div>
+        </div>
+        <div class="stat-box">
+            <span class="stat-number" id="activeListings">0</span>
+            <div>Active</div>
+        </div>
+        <div class="stat-box">
+            <span class="stat-number" id="myOrders">0</span>
+            <div>My Orders</div>
+        </div>
+        <div class="stat-box">
+            <span class="stat-number" id="completedOrders">0</span>
+            <div>Completed</div>
+        </div>
+    </div>
+</div>
+
+<!-- SEARCH & FILTER -->
+<div class="container-main">
+    <div class="search-section">
+        <div class="row mb-3">
+            <div class="col-md-8 mb-3">
+                <input type="text" class="search-input w-100" id="searchInput" placeholder="Search by location, title...">
+            </div>
+            <div class="col-md-4">
+                <select class="search-input w-100" id="sortBy">
+                    <option value="latest">Latest First</option>
+                    <option value="weight-high">Heaviest</option>
+                    <option value="weight-low">Lightest</option>
+                </select>
+            </div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <div class="filter-tag active" onclick="filterStatus('all', this)">All</div>
+            <div class="filter-tag" onclick="filterStatus('open', this)">Available</div>
+            <div class="filter-tag" onclick="filterStatus('accepted', this)">My Orders</div>
+            <div class="filter-tag" onclick="filterStatus('completed', this)">Completed</div>
+        </div>
+    </div>
+
+    <!-- LOADING -->
+    <div id="loading" class="loading" style="display: none;">
+        <div class="spinner"></div>
+        <p>Loading listings...</p>
+    </div>
+
+    <!-- GRID -->
+    <div id="requestsContainer" class="requests-grid"></div>
+
+    <!-- EMPTY -->
+    <div id="emptyState" class="empty-state" style="display: none;">
+        <div class="empty-icon"><i class="fas fa-inbox"></i></div>
+        <h4 style="color: #6b7280;">No listings found</h4>
+    </div>
+</div>
+
+<!-- DETAILS MODAL -->
+<div class="modal fade" id="detailsModal">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Listing Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-4 p-3" style="background: var(--light-bg); border-radius: 12px;">
+                    <h5 id="modalTitle"></h5>
+                    <p class="mb-0" style="color: #6b7280;">Seller #<span id="modalSellerId"></span></p>
+                </div>
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <p style="color: #6b7280; font-size: 0.9rem;">WEIGHT</p>
+                        <h4 id="modalWeight" style="color: var(--primary);">0 kg</h4>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #6b7280; font-size: 0.9rem;">TYPE</p>
+                        <h4 id="modalType" style="color: var(--primary);">-</h4>
+                    </div>
+                </div>
+                <div id="buyerSection">
+                    <button class="btn btn-primary w-100" onclick="acceptFromModal()">Accept Order</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- BUYER MODAL -->
+<div class="modal fade" id="buyerModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Select Account</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="buyersList"></div>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- FOOTER -->
+<footer>
+    <p>&copy; 2025 CampusCompost. Building a sustainable future together 🌱</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const API = 'http://localhost:8000';
+    let allRequests = [];
+    let currentFilter = 'all';
+    let currentSort = 'latest';
+    let currentSearchTerm = '';
+    let selectedRequestId = null;
+    const buyersModal = new bootstrap.Modal(document.getElementById('buyerModal'));
+    const detailsModal = new bootstrap.Modal(document.getElementById('detailsModal'));
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Add a delay to ensure localStorage is available
+        setTimeout(() => {
+            const userDataRaw = localStorage.getItem('user');
+            console.log('buyer.html checking localStorage.user:', userDataRaw);
+            
+            let userData = null;
+            try {
+                userData = userDataRaw ? JSON.parse(userDataRaw) : null;
+                console.log('Parsed user data:', userData);
+            } catch (e) {
+                console.error('Error parsing user data:', e);
+                userData = null;
+            }
+            
+            if (!userData) {
+                console.warn('No user data found, redirecting to login.html');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            console.log('User authenticated:', userData.name);
+            document.getElementById('userName').textContent = userData.name;
+            document.getElementById('userInitial').textContent = userData.name.charAt(0).toUpperCase();
+            loadRequests();
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                currentSearchTerm = e.target.value.toLowerCase();
+                displayRequests();
+            });
+            document.getElementById('sortBy').addEventListener('change', (e) => {
+                currentSort = e.target.value;
+                displayRequests();
+            });
+        }, 500); // 500ms delay to ensure data is persisted
+    });
+
+    function loadRequests() {
+        document.getElementById('loading').style.display = 'block';
+        fetch(`${API}/requests`)
+            .then(res => res.json())
+            .then(data => {
+                allRequests = data;
+                displayRequests();
+                updateStats();
+            })
+            .catch(error => {
+                showToast('Error loading requests', 'error');
+                document.getElementById('loading').style.display = 'none';
+            });
+    }
+
+    function displayRequests() {
+        document.getElementById('loading').style.display = 'none';
+        const container = document.getElementById('requestsContainer');
+        let filtered = allRequests;
+
+        if (currentFilter !== 'all') {
+            filtered = filtered.filter(r => r.status === currentFilter);
+        }
+
+        if (currentSearchTerm) {
+            filtered = filtered.filter(r => 
+                r.title.toLowerCase().includes(currentSearchTerm) ||
+                r.location.toLowerCase().includes(currentSearchTerm)
+            );
+        }
+
+        filtered.sort((a, b) => {
+            switch(currentSort) {
+                case 'weight-high': return b.weight_kg - a.weight_kg;
+                case 'weight-low': return a.weight_kg - b.weight_kg;
+                default: return new Date(b.created_at) - new Date(a.created_at);
+            }
+        });
+
+        if (filtered.length === 0) {
+            container.innerHTML = '';
+            document.getElementById('emptyState').style.display = 'block';
+            return;
+        }
+
+        document.getElementById('emptyState').style.display = 'none';
+        container.innerHTML = filtered.map(req => `
+            <div class="request-card">
+                <div class="request-image">
+                    ${getWasteIcon(req.waste_type)}
+                    <span class="badge-status badge-${req.status}">
+                        <i class="fas fa-${req.status === 'open' ? 'circle' : 'check-circle'}"></i>
+                        ${req.status.toUpperCase()}
+                    </span>
+                </div>
+                <div class="request-content">
+                    <div class="request-seller">
+                        <div class="seller-avatar">${req.seller_id}</div>
+                        <div>
+                            <div class="seller-name">Seller #${req.seller_id}</div>
+                            <div class="seller-rating"><i class="fas fa-star" style="color: var(--accent);"></i> 4.5</div>
+                        </div>
+                    </div>
+                    <div class="waste-tag">${req.waste_type}</div>
+                    <div class="request-title">${req.title}</div>
+                    <div class="request-location"><i class="fas fa-map-pin"></i> ${req.location}</div>
+                    <div class="details-grid">
+                        <div class="detail">
+                            <div class="detail-label">Weight</div>
+                            <div class="detail-value">${req.weight_kg} kg</div>
+                        </div>
+                        <div class="detail">
+                            <div class="detail-label">Date</div>
+                            <div class="detail-value">${new Date(req.created_at).toLocaleDateString()}</div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn-action btn-info" onclick="viewDetails(${req.id})"><i class="fas fa-eye"></i> Details</button>
+                        ${req.status === 'open' ? `<button class="btn-action btn-accept" onclick="acceptOrder(${req.id})"><i class="fas fa-check"></i> Accept</button>` : ''}
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function getWasteIcon(type) {
+        const icons = {'cooked': '🍛', 'uncooked': '🥦', 'wet': '💧', 'dry': '🌾'};
+        return icons[type] || '♻️';
+    }
+
+    function filterStatus(status, element) {
+        currentFilter = status;
+        document.querySelectorAll('.filter-tag').forEach(el => el.classList.remove('active'));
+        element.classList.add('active');
+        displayRequests();
+    }
+
+    function viewDetails(requestId) {
+        const req = allRequests.find(r => r.id === requestId);
+        document.getElementById('modalTitle').textContent = req.title;
+        document.getElementById('modalSellerId').textContent = req.seller_id;
+        document.getElementById('modalWeight').textContent = req.weight_kg + ' kg';
+        document.getElementById('modalType').textContent = req.waste_type;
+        selectedRequestId = requestId;
+        if (req.status === 'open') {
+            document.getElementById('buyerSection').innerHTML = `<button class="btn btn-primary w-100" onclick="acceptFromModal()">Accept This Order</button>`;
+        } else {
+            document.getElementById('buyerSection').innerHTML = `<div class="alert alert-warning">Not available</div>`;
+        }
+        detailsModal.show();
+    }
+
+    function acceptOrder(requestId) {
+        selectedRequestId = requestId;
+        loadBuyers();
+    }
+
+    function acceptFromModal() {
+        loadBuyers();
+    }
+
+    function loadBuyers() {
+        fetch(`${API}/buyers`)
+            .then(res => res.json())
+            .then(buyers => {
+                document.getElementById('buyersList').innerHTML = buyers.map(b => `
+                    <div onclick="submitAccept(${selectedRequestId}, ${b.id})" style="padding: 15px; margin-bottom: 10px; background: var(--light-bg); border-radius: 10px; cursor: pointer; transition: var(--transition);" 
+                         onmouseover="this.style.background='#d1fae5'" onmouseout="this.style.background='var(--light-bg)'">
+                        <strong>${b.name}</strong><br><small style="color: #6b7280;">${b.location}</small>
+                    </div>
+                `).join('');
+                detailsModal.hide();
+                buyersModal.show();
+            });
+    }
+
+    function submitAccept(requestId, buyerId) {
+        buyersModal.hide();
+        fetch(`${API}/requests/${requestId}/accept`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({buyer_id: buyerId})
+        }).then(() => {
+            showToast('Order accepted!', 'success');
+            loadRequests();
+        }).catch(() => showToast('Error', 'error'));
+    }
+
+    function updateStats() {
+        document.getElementById('activeListings').textContent = allRequests.filter(r => r.status === 'open').length;
+        document.getElementById('totalWaste').textContent = Math.round(allRequests.reduce((s, r) => s + r.weight_kg, 0));
+        document.getElementById('myOrders').textContent = allRequests.filter(r => r.status === 'accepted').length;
+        document.getElementById('completedOrders').textContent = allRequests.filter(r => r.status === 'completed').length;
+    }
+
+    function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}`;
+        document.getElementById('toastContainer').appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    function logout() {
+        localStorage.clear();
+        window.location.href = 'login.html';
+    }
+</script>
+
+</body>
+</html>
