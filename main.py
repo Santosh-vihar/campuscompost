@@ -19,9 +19,9 @@ load_dotenv()
 
 # Google Cloud SQL Configuration
 # Change these to your actual values or use environment variables
-CLOUD_HOST = os.getenv("DB_HOST", "34.14.201.179")  # Replace with your Public IP
+CLOUD_HOST = os.getenv("DB_HOST", "34.**.***.***")  # Replace with your Public IP
 CLOUD_USER = os.getenv("DB_USER", "campususer")
-CLOUD_PASSWORD = os.getenv("DB_PASSWORD", "V!h@r007")
+CLOUD_PASSWORD = os.getenv("DB_PASSWORD", "******")
 CLOUD_DATABASE = os.getenv("DB_NAME", "campuscompost")
 
 # Use SQLite for local development, Cloud SQL for production
